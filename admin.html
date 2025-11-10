@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forest Admin Dashboard</title>
+<link rel="stylesheet" href="admin-style.css">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f8;
+    color: #2c3e50;
+  }
+
+  header {
+    background-color: #3498db;
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    text-align: center;
+    transition: transform 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+  }
+
+  .card h2 {
+    font-size: 36px;
+    margin: 0;
+    color: #3498db;
+  }
+
+  .card p {
+    margin: 5px 0 0 0;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .tourist-list {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+  }
+
+  .tourist-list h3 {
+    margin-top: 0;
+    font-size: 20px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+  }
+
+  .tourist-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .tourist-item:hover {
+    background-color: #f0f8ff;
+  }
+
+  .tourist-item span {
+    font-weight: bold;
+  }
+
+  #chartContainer {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+</style>
+</head>
+<body>
+
+<header>Forest Admin Dashboard</header>
+
+<main>
+
+  <!-- Summary Cards -->
+  <div class="cards">
+    <div class="card">
+      <h2 id="registeredCount">0</h2>
+      <p>Passengers Registered Today</p>
+    </div>
+    <div class="card">
+      <h2 id="enteredCount">0</h2>
+      <p>Passengers Entered</p>
+    </div>
+    <div class="card">
+      <h2 id="exitedCount">0</h2>
+      <p>Passengers Exited</p>
+    </div>
+    <div class="card">
+      <h2 id="notExitedCount">0</h2>
+      <p>Passengers Not Exited</p>
+    </div>
+  </div>
+
+
+  <!-- Pie Chart -->
+  <div id="chartContainer" style="max-width:350px; margin: 0 auto; margin-bottom:50px;">
+    <canvas id="passengerChart" width="350" height="350"></canvas>
+  </div>
+
+  <!-- Tourist List -->
+  <div class="tourist-list">
+    <h3>Tourists Registered Today</h3>
+    <div id="touristsList">
+      <p>No tourists yet.</p>
+    </div>
+  </div>
+
+  
+
+
+</main>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="scripts/admin-script.js"></script>
+
+</body>
+</html>

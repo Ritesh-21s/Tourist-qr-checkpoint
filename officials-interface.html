@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Officials QR Scanner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef5f9;
+      margin: 0;
+      padding: 0 0 40px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      margin: 20px;
+      color: #2c3e50;
+      font-size: 22px;
+      text-align: center;
+    }
+    #reader {
+      width: 80%;
+      max-width: 500px;
+      height: 350px;
+      margin: 20px auto;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      background: black;
+      overflow: hidden;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+    #result p { margin: 6px 0; }
+    .error { color: red; font-weight: bold; }
+    .success { color: green; font-weight: bold; }
+    button {
+      margin-top: 15px;
+      padding: 12px 20px;
+      background: #3498db;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 220px;
+    }
+    button:hover { background: #2980b9; }
+    #make-entry { background: #27ae60; }
+    #make-entry:hover { background: #1e8449; }
+    #make-exit { background: #e67e22; }
+    #make-exit:hover { background: #d35400; }
+    #scan-again { background: #f39c12; }
+    #scan-again:hover { background: #d35400; }
+
+    /* SOS Banner */
+    #sos-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: red;
+      color: white;
+      font-size: 20px;
+      text-align: center;
+      padding: 15px;
+      z-index: 1000;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    #sos-card {
+      position: fixed;
+      top: 20px;
+      right: -350px; /* hidden initially */
+      width: 300px;
+      background: #e74c3c;
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      z-index: 2000;
+      padding: 15px;
+      font-family: Arial, sans-serif;
+      transition: right 0.5s ease;
+    }
+
+    #sos-card.show {
+      right: 20px; /* slides in */
+    }
+
+    #sos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    #sos-close-btn {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    #sos-content p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    #sos-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    #sos-buttons button {
+      flex: 1;
+      margin: 0 3px;
+      padding: 8px;
+      font-size: 14px;
+      background: #c0392b;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+    }
+
+    #sos-buttons button:hover {
+      background: #922b21;
+    }
+  </style>
+</head>
+<body>
+  <div id="sos-banner">🚨 SOS ALERT RECEIVED!</div>
+  <h1>Officials QR Verification</h1>
+
+  <button id="start-scan">Start Scan</button>
+  <div id="reader"></div>
+  <button id="scan-again" style="display:none;">Scan Again</button>
+  <button id="make-entry" style="display:none;">Make Entry</button>
+  <button id="make-exit" style="display:none;">Mark Exit</button>
+
+  <div id="result">
+    <p>Waiting for scan...</p>
+  </div>
+
+  <!-- SOS Popup Card (hidden by default) -->
+  <div id="sos-card" style="display:none;">
+    <div id="sos-header">
+      <span>🚨 SOS ALERT</span>
+      <button id="sos-close-btn">❌</button>
+    </div>
+    <div id="sos-content">
+      <p><b>Name:</b> <span id="sos-name"></span></p>
+      <p><b>Vehicle:</b> <span id="sos-vehicle"></span></p>
+      <p><b>Date:</b> <span id="sos-date"></span></p>
+    </div>
+    <div id="sos-buttons">
+      <button id="sos-map-btn">🗺️ View Location</button>
+      <button id="sos-admin-btn">🧭 Go to Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- QR Code Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode/html5-qrcode.min.js"></script>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+
+  <script>
+    // ---------------- Firebase Init ----------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyCEdEkCZ7B-rWWa4Cpoyt0cJvhbMf4cVfs",
+      authDomain: "auction-app-8da3c.firebaseapp.com",
+      databaseURL: "https://auction-app-8da3c-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "auction-app-8da3c",
+      storageBucket: "auction-app-8da3c.appspot.com",
+      messagingSenderId: "706577505619",
+      appId: "1:706577505619:web:58b539edd79adc52ba95a6",
+      measurementId: "G-3WP88NW550"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const auth = firebase.auth();
+    const messaging = firebase.messaging();
+
+    const resultDiv = document.getElementById("result");
+    const startBtn = document.getElementById("start-scan");
+    const scanAgainBtn = document.getElementById("scan-again");
+    const makeEntryBtn = document.getElementById("make-entry");
+    const makeExitBtn = document.getElementById("make-exit");
+    const sosBanner = document.getElementById("sos-banner");
+
+    let html5QrCode;
+    let currentPhone = null;
+
+    // ---------------- Request Notification Permission ----------------
+    if ("Notification" in window) {
+      Notification.requestPermission().then(permission => {
+        console.log("Notification permission:", permission);
+      });
+    }
+
+    // ---------------- Firebase Cloud Messaging ----------------
+    function saveTokenToDatabase(token) {
+      const user = auth.currentUser;
+      if (!user) return;
+      const emailKey = user.email.replace(/\./g, "_dot_");
+      database.ref("users/" + emailKey).update({ fcmToken: token });
+      console.log("✅ Saved FCM token:", emailKey);
+    }
+
+    async function initMessaging() {
+      try {
+        const status = await Notification.requestPermission();
+        if (status !== "granted") return;
+        const token = await messaging.getToken({
+          vapidKey: "BKoJzzkgLpA0CUhd7XGC7-0WxPnJoFTSL3UcFzlfQRyGh2PUrD8gyJrI9LOvqnNRW5GylniCpbIPHhw3RLFYN7o"
+        });
+        saveTokenToDatabase(token);
+      } catch (err) {
+        console.error("FCM error:", err);
+      }
+    }
+
+    messaging.onMessage(payload => {
+      console.log("Foreground message:", payload);
+      new Notification(payload.notification.title, {
+        body: payload.notification.body,
+        icon: "icon.png"
+      });
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/firebase-messaging-sw.js")
+        .then(() => console.log("Service Worker registered"))
+        .catch(err => console.log("SW failed:", err));
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) initMessaging();
+    });
+
+    // ---------------- QR Scanning Logic ----------------
+    function onScanSuccess(decodedText) {
+      try {
+        const data = JSON.parse(decodedText);
+        html5QrCode.stop().then(() => {
+          scanAgainBtn.style.display = "block";
+        });
+
+        if (!data.phone || typeof data.paid === "undefined") {
+          resultDiv.innerHTML = `<p class="error">❌ Invalid QR Code</p>`;
+          return;
+        }
+        if (data.paid !== true) {
+          resultDiv.innerHTML = `<p class="error">❌ Payment Not Done</p>`;
+          return;
+        }
+
+        database.ref("registrations/" + data.phone).once("value").then(snapshot => {
+          if (!snapshot.exists()) {
+            resultDiv.innerHTML = `<p class="error">❌ No record found in database</p>`;
+            return;
+          }
+          const details = snapshot.val();
+          currentPhone = data.phone;
+
+          resultDiv.innerHTML = `
+            <p class="success">✅ Valid Tourist Pass</p>
+            <p><b>Name:</b> ${details.name}</p>
+            <p><b>Phone:</b> ${details.phone}</p>
+            <p><b>Vehicle:</b> ${details.vehicle}</p>
+            <p><b>Vehicle Type:</b> ${details.vehicleType}</p>
+            <p><b>Date:</b> ${details.date}</p>
+            <p><b>Passengers:</b> ${details.passengers}</p>
+            <p><b>Entered:</b> ${details.entered ? "Yes" : "No"}</p>
+            <p><b>Exited:</b> ${details.exited ? "Yes" : "No"}</p>
+          `;
+
+          // Show appropriate buttons
+          if (!details.entered) {
+            makeEntryBtn.style.display = "block";
+            makeEntryBtn.dataset.phone = data.phone;
+            makeExitBtn.style.display = "none";
+          } else if (details.entered && !details.exited) {
+            makeExitBtn.style.display = "block";
+            makeExitBtn.dataset.phone = data.phone;
+            makeEntryBtn.style.display = "none";
+          } else {
+            makeEntryBtn.style.display = "none";
+            makeExitBtn.style.display = "none";
+          }
+        });
+
+      } catch {
+        resultDiv.innerHTML = `<p class="error">❌ Invalid QR Code</p>`;
+      }
+    }
+
+    function startScanning() {
+      resultDiv.innerHTML = `<p>📷 Scanning... Hold QR</p>`;
+      scanAgainBtn.style.display = "none";
+      makeEntryBtn.style.display = "none";
+      makeExitBtn.style.display = "none";
+      startBtn.style.display = "none";
+      currentPhone = null;
+
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+      Html5Qrcode.getCameras().then(devices => {
+        if (devices.length) {
+          html5QrCode.start(devices[0].id, { fps: 10 }, onScanSuccess);
+        }
+      }).catch(err => {
+        resultDiv.innerHTML = `<p>⚠️ Camera not accessible</p>`;
+        startBtn.style.display = "block";
+      });
+    }
+
+    // ---------------- Make Entry Logic ----------------
+    makeEntryBtn.addEventListener("click", async () => {
+      const phone = makeEntryBtn.dataset.phone;
+      if (!phone) return;
+
+      await database.ref("registrations/" + phone).update({ entered: true });
+      resultDiv.innerHTML += `<p class="success">🚪 Entry marked in registrations!</p>`;
+
+      const usersRef = database.ref("users");
+      usersRef.once("value").then(snapshot => {
+        snapshot.forEach(userSnap => {
+          const userData = userSnap.val();
+          if (userData.currentTrip && userData.currentTrip.id === phone) {
+            database.ref(`users/${userSnap.key}/currentTrip`).update({ entered: true });
+            console.log("✅ Updated user currentTrip entered:true for", userSnap.key);
+          }
+        });
+      });
+      makeEntryBtn.style.display = "none";
+    });
+
+    // ---------------- Mark Exit Logic ----------------
+    makeExitBtn.addEventListener("click", async () => {
+      const phone = makeExitBtn.dataset.phone;
+      if (!phone) return;
+
+      const regSnap = await database.ref("registrations/" + phone).once("value");
+      const regData = regSnap.val();
+      if (!regData || regData.exited) return;
+
+      const exitTime = new Date().toISOString();
+
+      await database.ref("registrations/" + phone).update({
+        exited: true,
+        entered: false
+      });
+
+      const usersRef = database.ref("users");
+      usersRef.once("value").then(snapshot => {
+        snapshot.forEach(userSnap => {
+          const userData = userSnap.val();
+          if (userData.currentTrip && userData.currentTrip.id === phone) {
+            database.ref(`users/${userSnap.key}/currentTrip`).update({
+              exited: true,
+              entered: false
+            });
+
+            const tripDate = regData.date || exitTime.split("T")[0];
+            database.ref(`users/${userSnap.key}/tripsCompleted/${tripDate}`).set({
+              phone: phone,
+              name: regData.name,
+              vehicle: regData.vehicle,
+              exited: true
+            });
+          }
+        });
+      });
+
+      resultDiv.innerHTML += `<p class="success">🏁 Exit marked!</p>`;
+      makeExitBtn.style.display = "none";
+    });
+
+    startBtn.addEventListener("click", startScanning);
+    scanAgainBtn.addEventListener("click", startScanning);
+
+    // ---------------- Real-Time SOS Alert Listener ----------------
+    const sosRef = database.ref("sos-active");
+
+    sosRef.on("child_changed", snap => {
+      const data = snap.val();
+      if (data && data.active === true) {
+        console.log("🚨 SOS Alert received for", snap.key);
+        showSOSAlert(data, snap.key);
+      }
+    });
+
+    sosRef.on("child_added", snap => {
+      const data = snap.val();
+      if (data && data.active === true) {
+        showSOSAlert(data, snap.key);
+      }
+    });
+
+    function showSOSAlert(data, phone) {
+      const sosCard = document.getElementById("sos-card");
+      document.getElementById("sos-name").textContent = data.name || phone;
+      document.getElementById("sos-vehicle").textContent = data.vehicle || "N/A";
+      document.getElementById("sos-date").textContent = data.date || "";
+
+      sosCard.style.display = "block"; 
+      setTimeout(() => sosCard.classList.add("show"), 50); 
+
+      document.getElementById("sos-close-btn").onclick = () => {
+        sosCard.classList.remove("show");
+        setTimeout(() => sosCard.style.display = "none", 500);
+      };
+
+      document.getElementById("sos-admin-btn").onclick = () => {
+        window.location.href = "admin.html";
+      };
+
+      document.getElementById("sos-map-btn").onclick = () => {
+        database.ref(`locations/${phone}/history`)
+          .orderByChild("timestamp")
+          .limitToLast(1)
+          .once("value")
+          .then(snapshot => {
+            const history = snapshot.val();
+            if (!history) { alert("Location not available!"); return; }
+            const latest = Object.values(history)[0];
+            if (latest && latest.latitude != null && latest.longitude != null) {
+              const lat = latest.latitude;
+              const lng = latest.longitude;
+              window.open(`https://www.google.com/maps?q=${lat},${lng}`, "_blank");
+            } else { alert("Location not available!"); }
+          })
+          .catch(err => { console.error(err); alert("Failed to fetch location!"); });
+      };
+
+      database.ref(`sos-active/${phone}`).update({ active: false });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourist Digital Pass</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f8fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 320px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input,
+    select {
+      width: 95%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #loadingMsg {
+      margin-top: 50px;
+      font-size: 18px;
+      color: #555;
+      display: none;
+    }
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .checkbox-container input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .checkbox-container label {
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Tourist Digital Pass</h1>
+  <div id="loadingMsg">Checking login status...</div>
+
+  <form id="touristForm" style="display: none;">
+    <label for="name">Tourist Name:</label>
+    <input type="text" id="name" required />
+
+    <label for="phone">Phone Number:</label>
+    <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit phone number" />
+
+    <label for="vehicle">Vehicle Number:</label>
+    <input type="text" id="vehicle" required />
+
+    <label for="vehicleType">Vehicle Type:</label>
+    <select id="vehicleType" required>
+      <option value="">Select Vehicle Type</option>
+      <option value="Bike">Bike</option>
+      <option value="Car">Car</option>
+      <option value="Scooty">Scooty</option>
+      <option value="Truck">Truck</option>
+      <option value="Van">Van</option>
+      <option value="Lorry">Lorry</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label for="date">Date:</label>
+    <input type="date" id="date" required />
+
+    <label for="passengers">No. of Passengers:</label>
+    <input type="number" id="passengers" min="1" required />
+    <div class="checkbox-container">
+      <input type="checkbox" id="useLocation" />
+      <label for="useLocation" style="margin-bottom:10px;">Use my location</label>
+    </div>
+
+    <!-- ✅ Location Display -->
+    <div id="locationDisplay" style="font-size: 14px; color: #555; margin-top: 5px;"></div>
+
+
+    <button type="submit" id="payBtn">Register</button>
+    
+
+  </form>
+
+  <div id="hiddenQR" style="display:none;"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="scripts/tourist-interface-script.js"></script>
+</body>
+</html>

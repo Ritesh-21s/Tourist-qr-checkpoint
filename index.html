@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Forest Entry — Sign In / Sign Up</title>
+  <meta name="description" content="Login or Sign up as Tourist or Forest Official" />
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --accent:#2e86de;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto;
+      background: linear-gradient(180deg,var(--bg) 0%, #eef4fb 100%);
+      display:flex;align-items:center;justify-content:center;
+      padding:24px;
+      color:#102a43;
+    }
+    .container{
+      width:100%;max-width:980px;display:grid;grid-template-columns:420px 1fr;
+      background:white;border-radius:14px;overflow:hidden;
+      box-shadow:0 8px 30px rgba(16,42,67,.12);
+    }
+    .left{padding:30px;border-right:1px solid rgba(0,0,0,.05)}
+    .right{padding:30px;display:flex;flex-direction:column;justify-content:center}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#2e86de,#6dd3ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+    h1{margin:0;font-size:20px}
+    .role-choice{display:flex;gap:10px;margin-top:20px}
+    .role-tile{flex:1;border:1px solid rgba(0,0,0,.05);border-radius:10px;padding:12px;cursor:pointer;transition:.2s}
+    .role-tile.active{border-color:#2e86de;background:rgba(46,134,222,.05)}
+    .tabs{display:flex;gap:8px;margin-bottom:10px}
+    .tab{padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+    .tab.active{background:var(--accent);color:#fff}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-weight:600;font-size:13px}
+    .input{padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+    button{cursor:pointer}
+    .primary{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:600}
+    .secondary{border:1px solid rgba(0,0,0,.1);background:transparent;padding:10px 14px;border-radius:8px;font-weight:600;color:var(--accent)}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#06233a;color:#fff;padding:10px 16px;border-radius:8px;display:none}
+    @media(max-width:900px){.container{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <div class="brand">
+        <div class="logo">FT</div>
+        <div>
+          <h1>Forest Entry</h1>
+          <p style="margin:0;color:var(--muted);font-size:13px">Safe visitor management</p>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-weight:600">Who are you?</p>
+      <div class="role-choice">
+        <div class="role-tile active" data-role="tourist">Tourist</div>
+        <div class="role-tile" data-role="official">Official</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="tabs">
+        <div class="tab active" data-mode="login">Log In</div>
+        <div class="tab" data-mode="signup">Sign Up</div>
+      </div>
+
+      <form id="authForm">
+        <input type="hidden" id="selectedRole" value="tourist">
+
+        <div id="nameRow" style="display:none">
+          <label>Name</label>
+          <input id="name" type="text" class="input">
+        </div>
+
+        <label>Email</label>
+        <input id="email" type="email" class="input" required>
+
+        <label>Password</label>
+        <div style="display:flex;gap:8px">
+          <input id="password" type="password" class="input" style="flex:1">
+          <button type="button" id="togglePwd">Show</button>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="primary" type="submit" id="submitBtn">Sign in</button>
+          <button class="secondary" type="button" id="altAction">Need help?</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script src="scripts/login-scripts.js"></script>
+</body>
+</html>
